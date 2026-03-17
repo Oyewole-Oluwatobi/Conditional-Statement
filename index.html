@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div id="show"></div>
+
+
+    <script>
+        // if (2+2 == 4) {
+        //     console.log('correct');
+            
+        // }
+
+        const accountBalance = 500000
+        let destination;
+
+        if (accountBalance > 1500000) {
+            destination = 'Dubai'
+            show.innerHTML = destination
+        } else if (accountBalance > 1000000 && accountBalance < 1500000) {
+            destination = 'Nairobi'
+            show.innerHTML = destination
+        } else if (accountBalance >= 500000 && accountBalance < 1000000) {
+            destination = 'Abuja'
+            show.innerHTML = destination
+        } else {
+            destination = 'Home'
+            show.innerHTML = destination
+        }
+    </script>
+
+
+</body>
+</html>

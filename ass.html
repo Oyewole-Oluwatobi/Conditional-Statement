@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Where Will You Fly Next?</title>
+    <style>
+        :root{
+            --bg-1: #071027; /* deep navy */
+            --bg-2: #071a3a; /* deep blue */
+            --accent: #3B82F6; /* electric blue */
+            --accent-2: #06B6D4; /* cyan */
+            --glass: rgba(255,255,255,0.06);
+            --glass-border: rgba(255,255,255,0.08);
+            --muted: rgba(255,255,255,0.75);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --gap: 20px;
+            --container-max: 1100px;
+            --card-max: 560px;
+            --shadow: 0 8px 30px rgba(3,7,18,0.6);
+            font-family: 'Segoe UI', Inter, system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial;
+        }
+
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            color: #EAF6FF;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(30,144,255,0.12), transparent 10%),
+                                    linear-gradient(180deg,var(--bg-1),var(--bg-2));
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            line-height:1.4;
+        }
+
+        .site{max-width:var(--container-max);margin:0 auto;padding:48px 24px 96px}
+
+        /* Hero */
+        .hero{
+            display:grid;grid-template-columns:1fr;gap:32px;align-items:center;min-height:520px;padding:48px 0 64px;
+            background: linear-gradient(135deg, rgba(6,182,212,0.09), rgba(30,144,255,0.08));
+            border-radius:24px;
+            padding:64px 32px;
+        }
+
+        .hero-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px}
+        h1{font-size:clamp(26px,4vw,42px);margin:0;color: #FFF;letter-spacing:-0.02em}
+        p.lead{margin:0;color:var(--muted);max-width:760px}
+
+        /* Search card (glassmorphism) */
+        .search-card{
+            margin-top:8px;width:100%;max-width:var(--card-max);
+            background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border:1px solid var(--glass-border);
+            backdrop-filter: blur(8px) saturate(120%);
+            -webkit-backdrop-filter: blur(8px) saturate(120%);
+            border-radius:var(--radius-lg);
+            padding:20px;box-shadow:var(--shadow);
+            display:flex;flex-direction:column;gap:12px;align-items:stretch
+        }
+
+        .form-row{display:flex;gap:12px;align-items:center}
+        label{font-size:13px;color:var(--muted);display:block}
+        input[type="number"]{
+            flex:1;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;font-size:15px;
+            min-height:48px;outline:none;transition:box-shadow .16s,transform .16s
+        }
+        input[type="number"]::placeholder{color:rgba(255,255,255,0.45)}
+
+        /* Button */
+        #checkBtn{
+            --btn-h:48px;
+            min-height:var(--btn-h);
+            padding:10px 18px;border-radius:999px;border:0;color:#05233A;font-weight:600;cursor:pointer;
+            background:linear-gradient(90deg,var(--accent),var(--accent-2));
+            box-shadow:0 10px 34px rgba(30,144,255,0.22);font-size:15px;transition:transform .14s,box-shadow .14s,opacity .14s
+        }
+        #checkBtn:focus{outline:3px solid rgba(59,130,246,0.22);outline-offset:2px}
+        #checkBtn:hover{transform:translateY(-3px) scale(1.01)}
+
+        /* Result output */
+        #resultOutput{min-height:48px;padding:10px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.04);color:var(--muted);display:flex;align-items:center}
+        #resultOutput.success{color:#064E3B;background:linear-gradient(90deg, rgba(6,182,212,0.12), rgba(30,144,255,0.06));border-style:solid;border-color:rgba(6,182,212,0.22)}
+        #resultOutput.warn{color:#7a2b00;background:linear-gradient(90deg, rgba(245,158,11,0.06), rgba(245,158,11,0.03));border-style:solid;border-color:rgba(245,158,11,0.18)}
+
+        /* Popular destinations */
+        .section{margin-top:48px}
+        .section h2{margin:0 0 18px 0;color:#EAF5FF}
+
+        .dest-grid{display:grid;grid-template-columns:repeat(1,1fr);gap:16px}
+
+        .dest-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s;cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+        .dest-card:focus{outline:3px solid rgba(6,182,212,0.12);outline-offset:2px}
+        .dest-card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(30,144,255,0.22)}
+
+        .dest-media{height:160px;background:linear-gradient(135deg,#06b6d4 0%, #1e90ff 65%);display:flex;align-items:flex-end;padding:14px;color:#fff}
+        .dest-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+        .tagline{color:rgba(255,255,255,0.8);font-size:13px}
+        .price{margin-left:auto;background:rgba(255,255,255,0.08);padding:6px 10px;border-radius:999px;font-weight:800;color:#001827}
+
+        /* Route list inside destination cards */
+        .route-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+        .route-item{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:10px;font-size:13px;display:flex;gap:8px;align-items:center}
+        .route-name{color:rgba(255,255,255,0.92)}
+        .route-price{background:rgba(0,0,0,0.06);padding:4px 8px;border-radius:999px;font-weight:700;color:#001827}
+
+        /* Budget guide */
+        .budget-guide{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);font-size:13px;color:var(--muted)}
+        .guide-item{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+        .guide-item:last-child{border-bottom:0}
+
+        /* Feature strip */
+        .features{display:grid;grid-template-columns:repeat(1,1fr);gap:12px;margin-top:20px}
+        .feature{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+        .feature .emoji{font-size:22px}
+        .feature h3{margin:0;font-size:15px}
+        .feature p{margin:0;color:var(--muted);font-size:13px}
+
+        footer{margin-top:48px;padding:28px 16px;border-top:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:12px}
+        .footer-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+        .logo{font-weight:700;color:var(--accent)}
+        .footer-nav{display:flex;gap:14px;flex-wrap:wrap}
+        .footer-nav a{color:rgba(255,255,255,0.75);text-decoration:none;font-size:14px}
+
+        /* Layout utility */
+        .center{display:flex;align-items:center;justify-content:center}
+
+        /* Responsive rules */
+        @media(min-width:768px){
+            .hero{grid-template-columns:1fr}
+            .dest-grid{grid-template-columns:repeat(2,1fr)}
+            .features{grid-template-columns:repeat(3,1fr)}
+            .hero-inner{text-align:left;align-items:flex-start}
+        }
+
+        @media(min-width:1024px){
+            .dest-grid{grid-template-columns:repeat(4,1fr)}
+            .site{padding:64px 28px 120px}
+            .hero{padding:96px 48px}
+            .hero-inner{max-width:720px}
+            .search-card{margin-top:20px}
+        }
+
+        /* Mobile tweaks */
+        @media(max-width:767px){
+            .site{padding:28px 18px 72px}
+            .form-row{flex-direction:column}
+            #checkBtn{width:100%}
+            input[type="number"]{width:100%}
+            .dest-media{height:180px}
+            .feature{padding:12px}
+        }
+
+    </style>
+</head>
+<body>
+    <main class="site">
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="hero-inner center">
+                <header>
+                    <h1 id="hero-heading">Where Will You Fly Next?</h1>
+                    <p class="lead">Discover curated routes, flexible fares, and personalised deals — find the best flights within your budget.</p>
+                </header>
+
+                <div class="search-card" role="region" aria-label="Flight search">
+                    <label for="budgetInput">Budget</label>
+                    <div class="form-row">
+                        <input id="budgetInput" type="number" placeholder="Enter your budget (e.g. 500)" aria-label="Enter your budget" />
+                        <button id="checkBtn" aria-controls="resultOutput" onclick="check()">Check</button>
+                    </div>
+
+                    <div id="resultOutput" role="status" aria-live="polite"></div>
+
+                    <!-- <div class="budget-guide" aria-hidden="false">
+                        <strong>Budget Guide (example)</strong>
+                        <div class="guide-item"><span>Up to ₦260,000</span><span>Lagos → New York, Kano → Paris</span></div>
+                        <div class="guide-item"><span>Up to ₦280,000</span><span>Abuja → New York, Lagos → Paris</span></div>
+                        <div class="guide-item"><span>Up to ₦340,000</span><span>Ibadan → Tokyo</span></div>
+                        <div class="guide-item"><span>Up to ₦380,000</span><span>Lagos → Tokyo, Abuja → Tokyo</span></div>
+                        <div class="guide-item"><span>Up to ₦420,000</span><span>Enugu → Cape Town, Lagos → Cape Town</span></div>
+                        <div class="guide-item"><span>Up to ₦450,000</span><span>Abuja → Cape Town</span></div>
+                        <div style="margin-top:8px;color:rgba(255,255,255,0.6);font-size:12px">Tip: enter your budget in NGN (e.g. 300000) and press Check.</div>
+                    </div> -->
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="popular-heading">
+            <h2 id="popular-heading">Popular Destinations</h2>
+            <div class="dest-grid">
+                <article class="dest-card" tabindex="0" aria-labelledby="dest-1">
+                    <div class="dest-media" aria-hidden="true">
+                        <div>
+                            <div style="font-weight:700;font-size:18px">Paris</div>
+                            <div class="tagline">City of lights & romance</div>
+                        </div>
+                        <div class="price">From ₦250,000</div>
+                    </div>
+                            <div class="dest-body">
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <div id="dest-1">Paris, France</div>
+                                </div>
+                                <p class="tagline">Culture, cafés, and timeless architecture.</p>
+                                <div class="route-list" aria-hidden="false">
+                                    <div class="route-item"><span class="route-name">Lagos → Paris</span><span class="route-price">₦278,600</span></div>
+                                    <div class="route-item"><span class="route-name">Abuja → Spain</span><span class="route-price">₦306,600</span></div>
+                                    <div class="route-item"><span class="route-name">Kano → Belgium</span><span class="route-price">₦250,600</span></div>
+                                </div>
+                            </div>
+                </article>
+
+                <article class="dest-card" tabindex="0" aria-labelledby="dest-2">
+                    <div class="dest-media" style="background:linear-gradient(135deg,#7c3aed,#06b6d4);">
+                        <div>
+                            <div style="font-weight:700;font-size:18px">Tokyo</div>
+                            <div class="tagline">Neon streets & culinary delights</div>
+                        </div>
+                        <div class="price">From ₦350,000</div>
+                    </div>
+                    <div class="dest-body">
+                        <div id="dest-2">Tokyo, Japan</div>
+                        <p class="tagline">A blend of tradition and innovation.</p>
+                        <div class="route-list">
+                            <div class="route-item"><span class="route-name">Lagos → Tokyo</span><span class="route-price">₦348,600</span></div>
+                            <div class="route-item"><span class="route-name">Abuja → Switzerland</span><span class="route-price">₦376,600</span></div>
+                            <div class="route-item"><span class="route-name">Ibadan → Czech Republic</span><span class="route-price">₦334,600</span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="dest-card" tabindex="0" aria-labelledby="dest-3">
+                    <div class="dest-media" style="background:linear-gradient(135deg,#f97316,#f43f5e);">
+                        <div>
+                            <div style="font-weight:700;font-size:18px">Cape Town</div>
+                            <div class="tagline">Coastlines & vineyards</div>
+                        </div>
+                        <div class="price">From ₦450,000</div>
+                    </div>
+                    <div class="dest-body">
+                        <div id="dest-3">Cape Town, South Africa</div>
+                        <p class="tagline">Scenic drives and vibrant culture.</p>
+                        <div class="route-list">
+                            <div class="route-item"><span class="route-name">Lagos → Cape Town</span><span class="route-price">₦418,600</span></div>
+                            <div class="route-item"><span class="route-name">Abuja → Japan</span><span class="route-price">₦446,600</span></div>
+                            <div class="route-item"><span class="route-name">Enugu → Italy</span><span class="route-price">₦404,600</span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="dest-card" tabindex="0" aria-labelledby="dest-4">
+                    <div class="dest-media" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);">
+                        <div>
+                            <div style="font-weight:700;font-size:18px">New York</div>
+                            <div class="tagline">The city that never sleeps</div>
+                        </div>
+                        <div class="price">From ₦150,000</div>
+                    </div>
+                    <div class="dest-body">
+                        <div id="dest-4">New York, USA</div>
+                        <p class="tagline">Iconic skyline and endless options.</p>
+                        <div class="route-list">
+                            <div class="route-item"><span class="route-name">Lagos → New York</span><span class="route-price">₦250,600</span></div>
+                            <div class="route-item"><span class="route-name">Abuja → New Zealand</span><span class="route-price">₦278,600</span></div>
+                            <div class="route-item"><span class="route-name">Port Harcourt → Portugal</span><span class="route-price">₦264,600</span></div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="why-heading">
+            <h2 id="why-heading">Why Fly With Us</h2>
+            <div class="features">
+                <div class="feature" tabindex="0">
+                    <div class="emoji">💸</div>
+                    <div>
+                        <h3>Best Price Guarantee</h3>
+                        <p>We compare fares so you always get a great deal.</p>
+                    </div>
+                </div>
+
+                <div class="feature" tabindex="0">
+                    <div class="emoji">🔁</div>
+                    <div>
+                        <h3>Flexible Booking</h3>
+                        <p>Changeable tickets and flexible date options.</p>
+                    </div>
+                </div>
+
+                <div class="feature" tabindex="0">
+                    <div class="emoji">🕘</div>
+                    <div>
+                        <h3>24/7 Support</h3>
+                        <p>Dedicated support in multiple languages.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-row">
+                <div class="logo">AeroLux</div>
+                <nav class="footer-nav" aria-label="Footer navigation">
+                    <a href="#">About</a>
+                    <a href="#">Careers</a>
+                    <a href="#">Help</a>
+                    <a href="#">Legal</a>
+                </nav>
+            </div>
+            <div style="color:rgba(255,255,255,0.55);font-size:13px">© <span id="year">2026</span> AeroLux. All rights reserved.</div>
+        </footer>
+    </main>
+
+    <script>
+        function check() {
+            const budget = document.getElementById("budgetInput").value
+            let destination;
+            if (budget >= 450000 ) {
+                destination = ('Cape Town, Japan, Italy')
+                document.getElementById('resultOutput').innerHTML = destination
+            } else if (budget > 350000 && budget < 450000) {
+                destination = 'Tokyo, Switzerland, Czech Republic'
+                document.getElementById('resultOutput').innerHTML = destination
+            } else if (budget > 250000 && budget < 350000) {
+                destination = 'Paris, Spain, Belgium'
+                document.getElementById('resultOutput').innerHTML = destination
+            } else if (budget > 150000 && budget < 250000 ) {
+                destination = 'New York, New Zealand, POrtugal'
+                document.getElementById('resultOutput').innerHTML = destination
+            } else {
+                destination = "Dey go your papa house"
+                resultOutput.innerHTML = destination
+            }
+        }
+    </script>
+        
+
+
+</body>
+</html>
+</body>
+</html>

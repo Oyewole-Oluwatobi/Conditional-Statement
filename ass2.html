@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grading System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: linear-gradient(180deg, #4a90e2, #a64ca6); color: #fff; text-align: center; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .card { background: rgba(255,255,255,0.12); padding: 24px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.25); width: min(420px, 90vw); }
+        input, button { padding: 10px 14px; font-size: 16px; border-radius: 8px; border: none; outline: none; }
+        input { width: 200px; margin-right: 10px; }
+        button { cursor: pointer; background: #16a34a; color: white; }
+        #output { margin-top: 16px; background: rgba(255,255,255,0.85); color: #000; font-weight: bold; border-radius: 8px; padding: 12px; min-height: 40px;}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Grading System</h1>
+        <input id="scoreInput" type="text" min="0" max="100" placeholder="Enter your score" />
+        <button id="checkBtn" onclick="check()">Check</button>
+        <div id="output">See Result here.</div>
+    </div>
+
+    <script>
+        function check() {
+            const score = document.getElementById('scoreInput').value
+            let result;
+            if (score >= 70 && score < 101) {
+                result = 'A - Excellent😀'
+                output.innerHTML = result
+            } else if (score >= 60 && score < 70) {
+                result = 'B - Good🙂'
+                output.innerHTML = result
+            } else if (score >= 50 && score < 60) {
+                result = 'C - Credit🤔'
+                output.innerHTML = result
+            } else if (score >= 40 && score < 50) {
+                result = 'E - Pass😔'
+                output.innerHTML = result
+            } else if (score >= 1 && score < 40) {
+                result = 'F - Fail🥴'
+                output.innerHTML = result
+            } else if (score < 1 ) {
+                result = 'INVALID'
+                output.innerHTML = result
+            } else{
+                result = 'Not recognised'
+                output.innerHTML = result
+            }
+            
+
+        }
+    </script>
+</body>
+</html>
